@@ -28,8 +28,8 @@
 |  |   Gemini 4 · 1M 上下文    |                |   独立只读沙盒审查         |  |
 |  +-------------+-------------+                +-------------+-------------+  |
 |                |                                            |                |
-|   自定义子代理: | ~/.gemini/agents/                          | ~/.codex/skills|
-|   codex-auditor|   codex-auditor.md                         |   agy-architect|
+|   原生 AGY 插件:| ~/.gemini/config/plugins/codex/            | ~/.codex/skills|
+|   /codex:*     |   review · adversarial · doctor            |   agy-architect|
 |                v                                            v                |
 |  +------------------------------------------------------------------------+  |
 |  |                   bin/bridge.mjs（零依赖 ESM 调度引擎）                  |  |
@@ -72,7 +72,7 @@ curl -fsSL https://raw.githubusercontent.com/bangbangda/agy-codex-bridge/main/in
 安装脚本会自动完成：
 1. 在 `~/.local/bin/agy-codex-bridge` 创建全局命令软链接，指向 `bin/bridge.mjs`。
 2. 自动探测本机已安装的 `agy` 和/或 `codex`（仅安装其中一个也能智能适配；传入 `--all` 可强制同时安装两端模板）。
-3. 安全复制 `~/.gemini/agents/codex-auditor.md` 与 `~/.codex/skills/agy-architect/SKILL.md`（覆盖不同内容的已有文件前自动创建带时间戳的 `*.bak.YYYYMMDDHHMMSS` 备份）。
+3. 安全安装原生 AGY 插件 `~/.gemini/config/plugins/codex/`（注册 `/codex:review`、`/codex:adversarial`、`/codex:doctor` 显式斜杠命令与 `codex-auditor` 只读子代理）及 Codex 技能 `~/.codex/skills/agy-architect/SKILL.md`（支持 `$CODEX_HOME`；覆盖不同内容的已有文件前自动创建带时间戳的 `*.bak.YYYYMMDDHHMMSS` 备份）。
 4. 自动执行 `agy-codex-bridge doctor` 输出环境就绪报告。
 
 ### 一键卸载
@@ -102,24 +102,28 @@ curl -fsSL https://raw.githubusercontent.com/bangbangda/agy-codex-bridge/main/in
 
 ---
 
-## 典型对话触发示例
+## 显式斜杠命令与日常用法
 
-### 在 `agy` 中召唤 Codex 做独立审计
+### 在 `agy` 中使用显式 `/codex:*` 命令（推荐，零偏差）
 
-安装 `~/.gemini/agents/codex-auditor.md` 后，在 `agy` 中直接用自然语言触发：
+安装原生插件 `~/.gemini/config/plugins/codex/` 后，在 `agy` 中像 Claude Code 的 `codex-plugin-cc` 一样直接输入命名空间斜杠命令（支持 `/` 自动补全）：
 
-- *“让 Codex 审计一下我刚才改的代码，重点看看有没有隐藏 Bug 或边界问题。”*
-- *“提交前让 Codex 只读审查一下 `--staged` 暂存区的改动。”*
-- *“用 Codex 对 `src/auth/` 目录做一次对抗式红队安全审计，检查鉴权绕过、注入和并发竞态。”*
+```text
+/codex:review                   # 审查当前全部未提交改动（暂存 + 未暂存 + 未跟踪）
+/codex:review --staged          # 提交前只读审查暂存区改动
+/codex:review --branch main     # 审查当前分支相对 main 的全部 Diff
+/codex:adversarial src/auth/    # 对指定目录/文件做红队对抗式安全审计
+/codex:doctor                   # 体检本地桥接环境与双端就绪状态
+```
 
-`agy` 会自动拉起隔离上下文的只读子代理 `codex-auditor`，调用 `agy-codex-bridge` 并返回带严重级别标签（`[CRITICAL]` / `[HIGH]` / `[MEDIUM]` / `[LOW]`）和精确 `file:line` 行号的结构化报告，主会话可直接基于报告执行修复。
+命令会确定性地调用 `agy-codex-bridge`，在只读沙盒中返回带严重级别标签（`[CRITICAL]` / `[HIGH]` / `[MEDIUM]` / `[LOW]`）和精确 `file:line` 行号的结构化报告，确认后再由主会话修复；同时插件内置的 `codex-auditor` 子代理也兼容自然语言触发。
 
-### 在 `codex` 中召唤 `agy` (Gemini 4 1M 上下文) 做全局分析
+### 在 `codex` 中使用显式 `$agy-architect` 技能
 
-安装 `~/.codex/skills/agy-architect/SKILL.md` 后，在 `codex` 中直接委托全局架构任务：
+安装 `~/.codex/skills/agy-architect/SKILL.md` 后，在 `codex` 中直接用 `$agy-architect` 显式调用 Gemini 4 的 1M 上下文：
 
-- *“用 `agy-architect` 梳理整个 `src/**/*.ts` 的跨模块依赖图，找出潜在循环依赖并给出解耦方案。”*
-- *“调用 `agy` 一次性分析 `web/src/components/**/*.tsx` 的状态流和错误处理一致性。”*
+- *“`$agy-architect` 梳理整个 `src/**/*.ts` 的跨模块依赖图，找出潜在循环依赖并给出解耦方案。”*
+- *“`$agy-architect` 一次性分析 `web/src/components/**/*.tsx` 的状态流和错误处理一致性。”*
 
 ---
 

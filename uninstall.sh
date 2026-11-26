@@ -8,7 +8,8 @@ BIN_DIR="${AGY_BRIDGE_BIN_DIR:-$HOME/.local/bin}"
 BIN_LINK="${BIN_DIR}/${APP_NAME}"
 STATUS_FILE="${AGY_BRIDGE_STATUS_FILE:-/tmp/agy-bridge-status.json}"
 
-AGY_AGENT_FILE="$HOME/.gemini/agents/codex-auditor.md"
+AGY_PLUGIN_DIR="$HOME/.gemini/config/plugins/codex"
+LEGACY_AGY_AGENT_FILE="$HOME/.gemini/agents/codex-auditor.md"
 CODEX_HOME_DIR="${CODEX_HOME:-$HOME/.codex}"
 CODEX_SKILL_DIR="${CODEX_HOME_DIR}/skills/agy-architect"
 
@@ -40,7 +41,7 @@ Usage:
 
 Options:
   --keep-repo        Keep ${INSTALL_HOME} directory if present
-  --project <dir>    Also remove <dir>/.gemini/agents/codex-auditor.md
+  --project <dir>    Also remove <dir>/.agents/plugins/codex (and legacy agent if present)
   --dry-run          Print planned removals without deleting anything
   -h, --help         Show this help
 EOF
@@ -85,12 +86,18 @@ main() {
     info "Not present (CLI symlink): ${BIN_LINK}"
   fi
 
-  # 2. Remove AGY subagent
-  remove_path "$AGY_AGENT_FILE" "AGY subagent"
+  # 2. Remove AGY plugin (and legacy subagent path if present)
+  remove_path "$AGY_PLUGIN_DIR" "AGY plugin"
+  if [[ -e "$LEGACY_AGY_AGENT_FILE" || -L "$LEGACY_AGY_AGENT_FILE" ]]; then
+    remove_path "$LEGACY_AGY_AGENT_FILE" "legacy AGY subagent"
+  fi
 
-  # 3. Remove optional project-scoped AGY subagent
+  # 3. Remove optional project-scoped AGY plugin
   if [[ -n "$PROJECT_DIR" ]]; then
-    remove_path "${PROJECT_DIR%/}/.gemini/agents/codex-auditor.md" "project AGY subagent"
+    remove_path "${PROJECT_DIR%/}/.agents/plugins/codex" "project AGY plugin"
+    if [[ -e "${PROJECT_DIR%/}/.gemini/agents/codex-auditor.md" ]]; then
+      remove_path "${PROJECT_DIR%/}/.gemini/agents/codex-auditor.md" "legacy project AGY subagent"
+    fi
   fi
 
   # 4. Remove Codex skill directory

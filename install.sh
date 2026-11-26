@@ -9,7 +9,7 @@ INSTALL_HOME="${AGY_BRIDGE_HOME:-$HOME/.agy-codex-bridge}"
 BIN_DIR="${AGY_BRIDGE_BIN_DIR:-$HOME/.local/bin}"
 BIN_LINK="${BIN_DIR}/${APP_NAME}"
 
-AGY_AGENTS_DIR="$HOME/.gemini/agents"
+AGY_PLUGIN_DIR="$HOME/.gemini/config/plugins/codex"
 CODEX_HOME_DIR="${CODEX_HOME:-$HOME/.codex}"
 CODEX_SKILLS_DIR="${CODEX_HOME_DIR}/skills/agy-architect"
 
@@ -47,9 +47,9 @@ Usage:
   curl -fsSL <raw-url>/install.sh | bash -s -- [options]
 
 Options:
-  --all              Install both AGY agent and Codex skill regardless of detected CLIs
+  --all              Install both AGY plugin (/codex:*) and Codex skill ($agy-architect)
   --copy             Copy project files into ${INSTALL_HOME} instead of symlinking local repo
-  --project <dir>    Also install AGY subagent into <dir>/.gemini/agents/
+  --project <dir>    Also install AGY plugin into <dir>/.agents/plugins/codex/
   --skip-doctor      Skip running \`doctor\` after installation
   --dry-run          Print planned operations without modifying any files
   -h, --help         Show this help
@@ -120,6 +120,23 @@ backup_and_copy() {
 
   run_cmd cp "$src" "$dst"
   ok "Installed: $dst"
+}
+
+install_agy_plugin() {
+  local src_root="$1"
+  local dst_root="$2"
+  local rel
+  local plugin_files=(
+    "plugin.json"
+    "assets/logo.svg"
+    "agents/codex-auditor.md"
+    "skills/review/SKILL.md"
+    "skills/adversarial/SKILL.md"
+    "skills/doctor/SKILL.md"
+  )
+  for rel in "${plugin_files[@]}"; do
+    backup_and_copy "${src_root}/${rel}" "${dst_root}/${rel}"
+  done
 }
 
 resolve_source_dir() {
@@ -210,7 +227,7 @@ main() {
   fi
 
   local bridge_bin="${source_dir}/bin/bridge.mjs"
-  local agy_agent_src="${source_dir}/integrations/agy/agents/codex-auditor.md"
+  local agy_plugin_src="${source_dir}/integrations/agy/plugins/codex"
   local codex_skill_src="${source_dir}/integrations/codex/skills/agy-architect/SKILL.md"
 
   if [[ "$DRY_RUN" -eq 0 && ! -f "$bridge_bin" ]]; then
@@ -258,13 +275,14 @@ main() {
     warn "Codex CLI (\`codex\`) not detected"
   fi
 
-  # 6. Install declarative Agent & Skill templates
+  # 6. Install declarative Plugin & Skill templates
   local installed_any_integration=0
   if [[ "$has_agy" -eq 1 || "$FORCE_ALL" -eq 1 ]]; then
-    backup_and_copy "$agy_agent_src" "${AGY_AGENTS_DIR}/codex-auditor.md"
+    install_agy_plugin "$agy_plugin_src" "$AGY_PLUGIN_DIR"
+    ok "AGY slash commands ready: /codex:review, /codex:adversarial, /codex:doctor"
     installed_any_integration=1
   else
-    info "Skipping AGY subagent template (pass --all to force install)"
+    info "Skipping AGY plugin template (pass --all to force install)"
   fi
 
   if [[ "$has_codex" -eq 1 || "$FORCE_ALL" -eq 1 ]]; then
@@ -275,8 +293,8 @@ main() {
   fi
 
   if [[ -n "$PROJECT_DIR" ]]; then
-    local project_agent_dst="${PROJECT_DIR%/}/.gemini/agents/codex-auditor.md"
-    backup_and_copy "$agy_agent_src" "$project_agent_dst"
+    local project_plugin_dst="${PROJECT_DIR%/}/.agents/plugins/codex"
+    install_agy_plugin "$agy_plugin_src" "$project_plugin_dst"
   fi
 
   if [[ "$installed_any_integration" -eq 0 ]]; then

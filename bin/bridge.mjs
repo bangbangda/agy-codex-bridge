@@ -1596,9 +1596,23 @@ function cmdDoctor(args) {
 
   const home = os.homedir();
   const codexHome = process.env.CODEX_HOME || path.join(home, '.codex');
-  const agyAgentPath = path.join(home, '.gemini', 'agents', 'codex-auditor.md');
+  const agyPluginDir = path.join(home, '.gemini', 'config', 'plugins', 'codex');
+  const agyPluginManifest = path.join(agyPluginDir, 'plugin.json');
+  const agyPluginReviewSkill = path.join(agyPluginDir, 'skills', 'review', 'SKILL.md');
+  const agyPluginAdversarialSkill = path.join(agyPluginDir, 'skills', 'adversarial', 'SKILL.md');
+  const agyPluginDoctorSkill = path.join(agyPluginDir, 'skills', 'doctor', 'SKILL.md');
+  const agyPluginInstalled =
+    fs.existsSync(agyPluginManifest) &&
+    fs.existsSync(agyPluginReviewSkill) &&
+    fs.existsSync(agyPluginAdversarialSkill) &&
+    fs.existsSync(agyPluginDoctorSkill);
+
+  const pluginAgentPath = path.join(agyPluginDir, 'agents', 'codex-auditor.md');
+  const legacyAgentPath = path.join(home, '.gemini', 'agents', 'codex-auditor.md');
+  const agyAgentPath = fs.existsSync(pluginAgentPath) ? pluginAgentPath : legacyAgentPath;
+  const agyAgentInstalled = fs.existsSync(pluginAgentPath) || fs.existsSync(legacyAgentPath);
+
   const codexSkillPath = path.join(codexHome, 'skills', 'agy-architect', 'SKILL.md');
-  const agyAgentInstalled = fs.existsSync(agyAgentPath);
   const codexSkillInstalled = fs.existsSync(codexSkillPath);
 
   const report = {
@@ -1613,6 +1627,11 @@ function cmdDoctor(args) {
       lastState: existingStatus,
     },
     integrations: {
+      agyPlugin: {
+        path: agyPluginDir,
+        installed: agyPluginInstalled,
+        commands: ['/codex:review', '/codex:adversarial', '/codex:doctor'],
+      },
       agySubagent: {
         path: agyAgentPath,
         installed: agyAgentInstalled,
@@ -1716,13 +1735,17 @@ function cmdDoctor(args) {
     ? `~${codexSkillPath.slice(home.length)}`
     : codexSkillPath;
   console.log(
-    `  ${agyAgentInstalled ? OK : WARN} ${ANSI.bold}AGY Subagent${ANSI.reset}     ~/.gemini/agents/codex-auditor.md ${
-      agyAgentInstalled ? `${ANSI.green}(installed)${ANSI.reset}` : `${ANSI.dim}(not installed — run ./install.sh)${ANSI.reset}`
+    `  ${agyPluginInstalled ? OK : WARN} ${ANSI.bold}AGY Plugin${ANSI.reset}       ~/.gemini/config/plugins/codex ${
+      agyPluginInstalled
+        ? `${ANSI.green}(installed: /codex:review, /codex:adversarial, /codex:doctor)${ANSI.reset}`
+        : `${ANSI.dim}(not installed — run ./install.sh)${ANSI.reset}`
     }`
   );
   console.log(
     `  ${codexSkillInstalled ? OK : WARN} ${ANSI.bold}Codex Skill${ANSI.reset}      ${displayCodexSkillPath} ${
-      codexSkillInstalled ? `${ANSI.green}(installed)${ANSI.reset}` : `${ANSI.dim}(not installed — run ./install.sh)${ANSI.reset}`
+      codexSkillInstalled
+        ? `${ANSI.green}(installed: $agy-architect)${ANSI.reset}`
+        : `${ANSI.dim}(not installed — run ./install.sh)${ANSI.reset}`
     }`
   );
 

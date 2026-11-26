@@ -1,0 +1,8 @@
+{
+  "name": "codex",
+  "version": "0.1.0",
+  "description": "Explicit /codex:review, /codex:adversarial, and /codex:doctor commands backed by local OpenAI Codex CLI via agy-codex-bridge.",
+  "homepage": "https://github.com/bangbangda/agy-codex-bridge",
+  "repository": "https://github.com/bangbangda/agy-codex-bridge",
+  "logo": "assets/logo.svg"
+}

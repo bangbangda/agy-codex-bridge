@@ -14,7 +14,8 @@
     "doctor": "node ./bin/bridge.mjs doctor",
     "review": "node ./bin/bridge.mjs review",
     "adversarial": "node ./bin/bridge.mjs adversarial",
-    "check": "node --check ./bin/bridge.mjs && bash -n ./install.sh && bash -n ./uninstall.sh"
+    "check": "node --check ./bin/bridge.mjs && bash -n ./install.sh && bash -n ./uninstall.sh",
+    "validate-plugin": "agy plugin validate --strict ./integrations/agy/plugins/codex"
   },
   "keywords": [
     "antigravity",

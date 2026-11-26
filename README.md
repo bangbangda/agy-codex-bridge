@@ -28,8 +28,8 @@ Each flagship coding CLI has complementary superpowers:
 |  |   Gemini 4 · 1M Context   |                |   Isolated Sandbox        |  |
 |  +-------------+-------------+                +-------------+-------------+  |
 |                |                                            |                |
-|   Subagent:    | ~/.gemini/agents/                          | ~/.codex/skills|
-|   codex-auditor|   codex-auditor.md                         |   agy-architect|
+|   AGY Plugin:  | ~/.gemini/config/plugins/codex/            | ~/.codex/skills|
+|   /codex:*     |   review · adversarial · doctor            |   agy-architect|
 |                v                                            v                |
 |  +------------------------------------------------------------------------+  |
 |  |                     bin/bridge.mjs (Zero-Dep ESM)                      |  |
@@ -72,7 +72,7 @@ curl -fsSL https://raw.githubusercontent.com/bangbangda/agy-codex-bridge/main/in
 What `./install.sh` does safely:
 1. Creates global symlink `~/.local/bin/agy-codex-bridge` -> `bin/bridge.mjs`.
 2. Auto-detects whether `agy` and/or `codex` are installed (works even if only one CLI is present; use `--all` to install both templates).
-3. Installs `~/.gemini/agents/codex-auditor.md` (for `agy`) and `~/.codex/skills/agy-architect/SKILL.md` (for `codex`), automatically creating timestamped `*.bak.YYYYMMDDHHMMSS` backups before overwriting any modified file.
+3. Installs the native AGY `codex` plugin into `~/.gemini/config/plugins/codex/` (registering explicit `/codex:review`, `/codex:adversarial`, `/codex:doctor` slash commands + the `codex-auditor` read-only subagent) and the Codex skill into `~/.codex/skills/agy-architect/SKILL.md` (respecting `$CODEX_HOME`), automatically creating timestamped `*.bak.YYYYMMDDHHMMSS` backups before overwriting any modified file.
 4. Runs `agy-codex-bridge doctor` to verify readiness.
 
 ### Uninstall
@@ -102,24 +102,28 @@ What `./install.sh` does safely:
 
 ---
 
-## Conversational Examples
+## Explicit Slash Commands & Usage
 
-### Inside Antigravity CLI (`agy`) — Summoning Codex
+### Inside Antigravity CLI (`agy`) — Explicit `/codex:*` Commands (Recommended)
 
-Thanks to `~/.gemini/agents/codex-auditor.md`, just speak naturally in `agy`:
+With the native plugin installed at `~/.gemini/config/plugins/codex/`, invoke Codex deterministically via slash commands (just like `codex-plugin-cc` in Claude Code — zero prompt drift):
 
-- *"Have Codex review the changes I just made and flag any edge cases."*
-- *"Ask Codex to audit my staged diff before I commit."*
-- *"Run an adversarial Codex security audit on `src/auth/` for IDOR, injection, and race conditions."*
+```text
+/codex:review                   # Review all uncommitted changes (staged + unstaged + untracked)
+/codex:review --staged          # Review staged changes before committing
+/codex:review --branch main     # Review current branch diff against main
+/codex:adversarial src/auth/    # Red-team security & edge-case audit on a path
+/codex:doctor                   # Check local bridge & CLI readiness
+```
 
-`agy` delegates to the isolated read-only `codex-auditor` subagent, which executes `agy-codex-bridge` and returns a structured Markdown report with severity tags (`[CRITICAL]`, `[HIGH]`, `[MEDIUM]`, `[LOW]`) and exact `file:line` references.
+Each command runs `agy-codex-bridge` in strict read-only mode and returns a structured Markdown report with severity tags (`[CRITICAL]`, `[HIGH]`, `[MEDIUM]`, `[LOW]`) and exact `file:line` references. Natural language requests also continue to work via the bundled `codex-auditor` read-only subagent.
 
-### Inside OpenAI Codex CLI (`codex`) — Summoning Gemini 4 (`agy`)
+### Inside OpenAI Codex CLI (`codex`) — Explicit `$agy-architect` Skill
 
-Thanks to `~/.codex/skills/agy-architect/SKILL.md`, ask Codex to call on Gemini 4's 1M context:
+With `~/.codex/skills/agy-architect/SKILL.md` installed, invoke Gemini 4's 1M context explicitly with `$agy-architect`:
 
-- *"Use `agy-architect` to map cross-module dependencies across `src/**/*.ts` and identify circular imports."*
-- *"Ask `agy` to audit state management and error handling consistency across all files in `web/src/components/`."*
+- *"`$agy-architect` Map cross-module dependencies across `src/**/*.ts` and identify circular imports."*
+- *"`$agy-architect` Audit state management and error handling consistency across all files in `web/src/components/`."*
 
 ---
 
