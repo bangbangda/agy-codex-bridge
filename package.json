@@ -1,0 +1,29 @@
+{
+  "name": "agy-codex-bridge",
+  "version": "0.1.0",
+  "description": "Zero-dependency bidirectional cross-model collaboration and read-only code audit bridge between Antigravity CLI (agy) and OpenAI Codex CLI (codex).",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "bin": {
+    "agy-codex-bridge": "./bin/bridge.mjs"
+  },
+  "scripts": {
+    "doctor": "node ./bin/bridge.mjs doctor",
+    "review": "node ./bin/bridge.mjs review",
+    "adversarial": "node ./bin/bridge.mjs adversarial",
+    "check": "node --check ./bin/bridge.mjs && bash -n ./install.sh && bash -n ./uninstall.sh"
+  },
+  "keywords": [
+    "antigravity",
+    "agy",
+    "codex",
+    "gemini-4",
+    "code-review",
+    "security-audit",
+    "multi-model",
+    "cli"
+  ]
+}
