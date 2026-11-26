@@ -58,7 +58,7 @@
 ### 方式一：本地克隆安装
 
 ```bash
-git clone https://github.com/your-org/agy-codex-bridge.git
+git clone https://github.com/bangbangda/agy-codex-bridge.git
 cd agy-codex-bridge
 ./install.sh
 ```
@@ -66,7 +66,7 @@ cd agy-codex-bridge
 ### 方式二：远程一键安装（`curl | bash`）
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/your-org/agy-codex-bridge/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/bangbangda/agy-codex-bridge/main/install.sh | bash
 ```
 
 安装脚本会自动完成：

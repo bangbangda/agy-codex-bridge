@@ -3,7 +3,7 @@
 set -euo pipefail
 
 APP_NAME="agy-codex-bridge"
-DEFAULT_REPO="${AGY_BRIDGE_REPO:-https://github.com/your-org/agy-codex-bridge}"
+DEFAULT_REPO="${AGY_BRIDGE_REPO:-https://github.com/bangbangda/agy-codex-bridge}"
 DEFAULT_REF="${AGY_BRIDGE_REF:-main}"
 INSTALL_HOME="${AGY_BRIDGE_HOME:-$HOME/.agy-codex-bridge}"
 BIN_DIR="${AGY_BRIDGE_BIN_DIR:-$HOME/.local/bin}"

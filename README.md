@@ -58,7 +58,7 @@ Each flagship coding CLI has complementary superpowers:
 ### Option A: Local Clone & Install
 
 ```bash
-git clone https://github.com/your-org/agy-codex-bridge.git
+git clone https://github.com/bangbangda/agy-codex-bridge.git
 cd agy-codex-bridge
 ./install.sh
 ```
@@ -66,7 +66,7 @@ cd agy-codex-bridge
 ### Option B: Remote One-Liner (`curl | bash`)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/your-org/agy-codex-bridge/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/bangbangda/agy-codex-bridge/main/install.sh | bash
 ```
 
 What `./install.sh` does safely:
